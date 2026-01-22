@@ -1,26 +1,86 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* In v4, custom theme variables are defined right in CSS */
+@theme {
+  --color-hospital-accent: #4f46e5;
+  --color-emergency: #f43f5e;
+  --color-stable: #10b981;
+  
+  --shadow-glass: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  body {
+    /* v4 supports direct color functions in CSS */
+    background: radial-gradient(at top left, #f8fafc, #f1f5f9);
+    @apply text-slate-900 antialiased min-h-screen;
+    font-family: 'Inter', sans-serif;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Animations */
+@keyframes radar-pulse {
+  0% { transform: scale(1); opacity: 0.8; }
+  100% { transform: scale(3); opacity: 0; }
 }
+
+@keyframes float-gentle {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+@layer components {
+  .hospital-map {
+    @apply relative w-full h-[650px] bg-white/40 backdrop-blur-xl 
+           rounded-[2.5rem] border border-white/60 shadow-2xl
+           ring-1 ring-slate-200/40 overflow-hidden;
+  }
+
+  .hospital-map::before {
+    content: '';
+    background-image: radial-gradient(circle, #cbd5e1 1px, transparent 1px);
+    background-size: 32px 32px;
+    @apply absolute inset-0 opacity-30 pointer-events-none;
+  }
+
+  .patient-dot {
+    @apply w-4 h-4 rounded-full absolute z-10 border-2 border-white
+           transition-all duration-300 cursor-pointer hover:scale-150
+           shadow-lg bg-indigo-600;
+  }
+
+  .patient-dot-emergency {
+    @apply bg-rose-500 border-rose-100;
+    animation: float-gentle 2.5s ease-in-out infinite;
+  }
+  
+  .patient-dot-emergency::before { 
+    content: '';
+    @apply absolute inset-0 rounded-full border-2 border-rose-400 opacity-100;
+    animation: radar-pulse 2s cubic-bezier(0, 0, 0.2, 1) infinite; 
+  }
+
+  .patient-dot-stable {
+    @apply bg-emerald-500 border-emerald-100;
+  }
+
+  .patient-tooltip {
+    @apply absolute bottom-full left-1/2 -translate-x-1/2 mb-3 px-3 py-1.5
+           bg-slate-900/90 backdrop-blur-md text-white text-[10px] font-bold 
+           uppercase tracking-widest rounded-lg opacity-0 transition-all 
+           duration-200 pointer-events-none translate-y-2;
+  }
+
+  .patient-dot:hover .patient-tooltip {
+    @apply opacity-100 translate-y-0;
+  }
+}
+
+/* Slim modern scrollbar */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { 
+  background: #cbd5e1; 
+  border-radius: 10px;
+}
+::-webkit-scrollbar-thumb:hover { background: #6366f1; }
